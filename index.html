@@ -1,0 +1,589 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сервисный портал 2.0 — Уралхим | прототип</title>
+<style>
+  :root{
+    --navy:#081A3E; --green:#00945D; --green-d:#007a4c;
+    --bg:#F4F6FA; --card:#FFFFFF; --line:#E3E8F0;
+    --txt:#12203C; --muted:#5B6B85; --soft:#EEF3F9;
+    --warn:#E8A13C; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Unity Sans","SF Pro Display",Arial,"Helvetica Neue",sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.45}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  /* ---------- header ---------- */
+  header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
+  .hwrap{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:22px;padding:12px 20px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--navy);white-space:nowrap}
+  .logo .mark{width:34px;height:34px;border-radius:9px;background:var(--navy);display:flex;align-items:center;justify-content:center}
+  nav{display:flex;gap:4px;flex:1}
+  nav a{padding:8px 12px;border-radius:9px;color:var(--muted);font-weight:600;font-size:14px}
+  nav a:hover{background:var(--soft);color:var(--navy)}
+  nav a.on{background:var(--soft);color:var(--navy)}
+  .role-sel{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px;color:var(--navy);background:#fff;font-weight:600}
+  /* ---------- hero ---------- */
+  .hero{background:linear-gradient(135deg,#081A3E 0%,#0E2B5C 60%,#123B77 100%);color:#fff;padding:34px 0 46px;position:relative;overflow:hidden}
+  .hero .wrap{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;gap:34px;align-items:center}
+  .mascot{flex:0 0 190px;display:flex;justify-content:center}
+  .hcol{flex:1}
+  .hero h1{font-size:29px;line-height:1.22;font-weight:700;max-width:640px}
+  .hero h1 span{color:#5BE0A6}
+  .hero p.sub{color:#B9C6DE;margin:10px 0 20px;max-width:560px}
+  .searchbar{display:flex;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);position:relative}
+  .searchbar input{flex:1;border:0;outline:0;padding:17px 20px;font-size:16px;color:var(--txt)}
+  .searchbar button{border:0;background:var(--green);color:#fff;padding:0 26px;font-size:15px;font-weight:700}
+  .searchbar button:hover{background:var(--green-d)}
+  .sugg{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border-radius:12px;box-shadow:0 18px 44px rgba(8,26,62,.28);color:var(--txt);display:none;z-index:40;overflow:hidden}
+  .sugg.open{display:block}
+  .sugg .s-row{padding:11px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--soft);cursor:pointer}
+  .sugg .s-row:hover{background:var(--soft)}
+  .sugg .s-row .t{font-weight:600}
+  .sugg .s-row .why{color:var(--muted);font-size:12.5px}
+  .sugg .s-hint{padding:9px 18px;font-size:12.5px;color:var(--green);background:#F2FBF7;font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+  .chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600}
+  .chip:hover{background:rgba(255,255,255,.26)}
+  .chip.g{background:var(--green);border-color:var(--green)}
+  /* ---------- icon row ---------- */
+  .catrow{background:#fff;border-bottom:1px solid var(--line)}
+  .catrow .wrap{max-width:1180px;margin:0 auto;padding:16px 20px;display:flex;gap:8px;overflow-x:auto}
+  .catbtn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;width:118px;padding:12px 6px;border-radius:12px;border:0;background:transparent;color:var(--navy);font-weight:600;font-size:12.5px;text-align:center}
+  .catbtn:hover{background:var(--soft)}
+  .catbtn .ic{width:46px;height:46px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center}
+  .catbtn:hover .ic{background:#DDE8F5}
+  /* ---------- page ---------- */
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 70px}
+  .grid{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+  .card h3{font-size:16px;color:var(--navy);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .card h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+  .banner{border-radius:var(--radius);padding:16px 18px;color:#fff;display:flex;align-items:center;gap:14px;margin-bottom:12px}
+  .banner.b1{background:linear-gradient(120deg,#00945D,#00B371)}
+  .banner.b2{background:linear-gradient(120deg,#0E2B5C,#1D4C93)}
+  .banner .bt{font-weight:700;font-size:15px}
+  .banner .bs{font-size:13px;opacity:.9}
+  .news li{list-style:none;padding:10px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px;align-items:flex-start}
+  .news li:last-child{border:0}
+  .news .tag{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--green);background:#EAF7F1;border-radius:6px;padding:3px 8px;margin-top:2px}
+  .frow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .frow:last-child{border:0}
+  .frow .fi{width:38px;height:38px;border-radius:10px;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .frow .ft{font-weight:600;flex:1}
+  .frow .fs{font-size:12px;color:var(--muted)}
+  .btn{border:0;border-radius:10px;padding:9px 15px;font-weight:700;font-size:13.5px}
+  .btn.g{background:var(--green);color:#fff}.btn.g:hover{background:var(--green-d)}
+  .btn.o{background:transparent;border:1.5px solid var(--line);color:var(--navy)}.btn.o:hover{border-color:var(--navy)}
+  .btn.n{background:var(--navy);color:#fff}.btn.n:hover{background:#0E2B5C}
+  /* ---------- results ---------- */
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumbs a{color:var(--green);font-weight:600}
+  .expl{background:#EAF7F1;border:1px solid #BFE7D4;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;gap:10px;align-items:center;color:#0B6B45;font-size:13.5px}
+  .res{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px;display:flex;gap:16px;align-items:center}
+  .res:hover{border-color:#B9C6DE;box-shadow:0 6px 18px rgba(8,26,62,.08)}
+  .res .ric{width:46px;height:46px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .res .body{flex:1}
+  .res .title{font-weight:700;color:var(--navy);font-size:15.5px}
+  .res .meta{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;gap:12px;flex-wrap:wrap}
+  .res .meta b{color:var(--green)}
+  .badge{font-size:11px;font-weight:700;border-radius:6px;padding:3px 8px}
+  .badge.pop{background:#FFF3E0;color:#B4700F}
+  .badge.urg{background:#FDECEC;color:#B3362B}
+  .badge.nb{background:#E8F0FE;color:#1D4C93}
+  .score{flex:0 0 86px;text-align:center}
+  .score .v{font-weight:800;color:var(--green);font-size:17px}
+  .score .bar{height:5px;border-radius:4px;background:var(--soft);margin-top:5px;overflow:hidden}
+  .score .bar i{display:block;height:100%;background:var(--green);border-radius:4px}
+  .star{border:0;background:transparent;font-size:20px;color:#C3CCDA;line-height:1;padding:6px}
+  .star.on{color:var(--warn)}
+  .sortbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .sortbar .lbl{font-size:13px;color:var(--muted);font-weight:600}
+  .seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{border:0;background:transparent;padding:8px 14px;font-size:13px;font-weight:700;color:var(--muted)}
+  .seg button.on{background:var(--navy);color:#fff}
+  .empty{background:#fff;border:1.5px dashed #C3CCDA;border-radius:var(--radius);padding:34px;text-align:center}
+  .empty h3{color:var(--navy);margin-bottom:8px}
+  .empty p{color:var(--muted);max-width:520px;margin:0 auto 18px}
+  /* ---------- catalog ---------- */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .tab{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600;color:var(--muted)}
+  .tab.on{border-color:var(--navy);background:var(--navy);color:#fff}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:16px}
+  .filters select,.filters input{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px;background:#fff;color:var(--navy)}
+  .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
+  .scard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;position:relative}
+  .scard:hover{border-color:#9FB4D4;box-shadow:0 8px 20px rgba(8,26,62,.09)}
+  .scard .st{font-weight:700;color:var(--navy);font-size:14.5px;padding-right:26px}
+  .scard .sm{font-size:12.5px;color:var(--muted)}
+  .scard .star{position:absolute;top:10px;right:8px}
+  /* ---------- form ---------- */
+  .form{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;max-width:760px}
+  .form label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin:14px 0 6px}
+  .form input,.form textarea,.form select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:14px;font-family:inherit;color:var(--txt);background:#FBFCFE}
+  .form textarea{min-height:96px;resize:vertical}
+  .pathnote{background:#EAF7F1;border-radius:10px;padding:10px 14px;font-size:13px;color:#0B6B45;margin-bottom:6px}
+  .radios{display:flex;gap:10px}
+  .radios label{display:flex;align-items:center;gap:7px;border:1.5px solid var(--line);border-radius:10px;padding:9px 14px;margin:0;font-weight:600;cursor:pointer}
+  .radios input{width:auto}
+  .radios label:has(input:checked){border-color:var(--green);background:#F2FBF7}
+  /* ---------- logic ---------- */
+  .pipe{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+  .pstep{flex:1 1 150px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;position:relative}
+  .pstep .n{width:26px;height:26px;border-radius:8px;background:var(--navy);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+  .pstep .pt{font-weight:700;font-size:13.5px;color:var(--navy);margin-bottom:5px}
+  .pstep .pd{font-size:12.5px;color:var(--muted)}
+  table.lt{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13.5px;margin:12px 0}
+  table.lt th{background:var(--navy);color:#fff;text-align:left;padding:10px 12px;font-size:12.5px}
+  table.lt td{padding:9px 12px;border-top:1px solid var(--soft)}
+  .formula{background:var(--navy);color:#DCE7F7;border-radius:12px;padding:16px 20px;font-size:14.5px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .formula b{color:#5BE0A6}
+  .note{background:#FFF8EC;border:1px solid #F0DDB8;border-radius:12px;padding:12px 16px;font-size:13px;color:#8A6414;margin-top:14px}
+  /* ---------- toast ---------- */
+  #toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:#fff;border-radius:12px;padding:12px 20px;font-weight:600;font-size:14px;box-shadow:0 14px 34px rgba(8,26,62,.35);transition:transform .3s;z-index:99;max-width:90vw}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+  .h2{font-size:22px;color:var(--navy);margin-bottom:4px}
+  .h2s{color:var(--muted);margin-bottom:18px;font-size:14px}
+  .kv{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .kv span{background:var(--soft);border-radius:8px;padding:5px 10px;font-size:12.5px;color:var(--navy);font-weight:600}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}.mascot{display:none}.hero h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <a class="logo" href="#/home">
+      <span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" stroke="#5BE0A6" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="#5BE0A6"/></svg></span>
+      Уралхим · Сервисный портал 2.0
+    </a>
+    <nav id="nav">
+      <a href="#/home" data-nav="home">Главная</a>
+      <a href="#/catalog" data-nav="catalog">Каталог услуг</a>
+      <a href="#/fav" data-nav="fav">Избранное</a>
+      <a href="#/logic" data-nav="logic">Логика поиска</a>
+    </nav>
+    <select class="role-sel" id="roleSel" title="Роль пользователя (демо персонализации)">
+      <option value="eng">Инженер производства</option>
+      <option value="off">Офис-менеджер</option>
+      <option value="new">Новый сотрудник</option>
+    </select>
+  </div>
+</header>
+<main id="app"></main>
+<div id="toast"></div>
+
+<script>
+/* ================= ДАННЫЕ ================= */
+const ICONS = {
+  broken:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#081A3E" stroke-width="2" stroke-linecap="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-2.4 2.6-2.6z"/></svg>',
+  access:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#081A3E" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3m-3 3 3 3m-6 0 2 2"/></svg>',
+  stuff:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#081A3E" stroke-width="2" stroke-linejoin="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+  trip:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#081A3E" stroke-width="2" stroke-linecap="round"><path d="M5 16l1.5-5h11L19 16M4 16h16v3h-2.5M4 16v3h2.5"/><circle cx="7.5" cy="19" r="1.6"/><circle cx="16.5" cy="19" r="1.6"/></svg>',
+  guests:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#081A3E" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.4 2.8-5 5.5-5s4.9 1.6 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.4c2.4.2 4.3 1.6 4.9 4.6"/></svg>',
+  hr:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#081A3E" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15h2M14 15h2"/></svg>',
+  star:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#081A3E" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.7l5.9-.9L12 3.5z"/></svg>'
+};
+const GROUPS = [
+  {id:'broken', name:'Что-то сломалось',        ic:'broken', hint:'Техника, программы, связь'},
+  {id:'access', name:'У меня проблема с доступом', ic:'access', hint:'Пароли, домены, пропуска-доступы'},
+  {id:'stuff',  name:'Мне нужна техника или вещи', ic:'stuff',  hint:'Оборудование, вода, канцелярия'},
+  {id:'trip',   name:'Еду в командировку / нужна машина', ic:'trip', hint:'Транспорт, поездки'},
+  {id:'guests', name:'Жду гостей / нужна переговорка', ic:'guests', hint:'Пропуска, бронирование'},
+  {id:'hr',     name:'Кадровые вопросы',        ic:'hr',     hint:'Отпуск, справки, обучение'}
+];
+/* pop — обращений в месяц (демо-данные для прототипа: заменить на частоты из каталога за 2025) */
+const SERVICES = [
+ {id:'is_error', g:'broken', dept:'ИТ', pop:260, urg:1, title:'Ошибка в информационной системе (1С)', syn:['1с','зависает','виснет','ошибка','ис','информационная система','не работает','тормозит','вылетает'], desc:'Сбой, ошибка или зависание 1С и других корпоративных ИС.'},
+ {id:'monitor', g:'broken', dept:'ИТ', pop:180, urg:1, title:'Ремонт техники: монитор', syn:['монитор','экран','дисплей','мерцает','нет изображения','черный экран'], desc:'Неисправность монитора: ремонт или замена.'},
+ {id:'mouse', g:'broken', dept:'ИТ', pop:150, urg:0, title:'Замена периферии: мышь, клавиатура', syn:['мышь','мышка','клавиатура','курсор','не двигается'], desc:'Замена неисправной мыши, клавиатуры, гарнитуры.'},
+ {id:'printer', g:'broken', dept:'ИТ', pop:170, urg:0, title:'Принтер: ремонт или замена картриджа', syn:['принтер','картридж','печать','замятие','не печатает','заправить'], desc:'Печать: замятия, картриджи, неисправности принтеров и МФУ.'},
+ {id:'phone', g:'broken', dept:'ИТ', pop:80, urg:0, title:'IP-телефония: подключение и ремонт', syn:['телефон','трубка','гарнитура','нет гудка','связь'], desc:'Не работает телефон, нужен новый аппарат или гарнитура.'},
+ {id:'account', g:'access', dept:'ИТ', pop:240, urg:1, title:'Восстановление доступа / сброс пароля', syn:['пароль','логин','учетка','учетная запись','заблокирован','забыл','не могу войти'], desc:'Забыт пароль, заблокирована учётная запись, нужен сброс.'},
+ {id:'domain_uk', g:'access', dept:'ИТ', pop:90, urg:0, nb:1, title:'Доступ к ресурсам домена Уралкалий (новая БЕ)', syn:'доступ,домен,уралкалий,новая бе,uk,аутентификация'.split(','), desc:'Заявка новой бизнес-единицы: доступ к ресурсам домена УК, авторизация доменной учётной записью.'},
+ {id:'badge', g:'access', dept:'Кадры', pop:50, urg:0, title:'Пропуск сотрудника: выдача и замена', syn:['пропуск','уэк','карта','потерял','размагнитился'], desc:'Выдача, замена, разблокировка пропуска сотрудника.'},
+ {id:'water', g:'stuff', dept:'АХО', pop:420, urg:0, title:'Заказ питьевой воды (кулер, бутыли)', syn:['вода','кулер','бутыль','питьевая','помпа','закончилась вода'], desc:'Заказ и доставка питьевой воды, замена бутылей, помпы.'},
+ {id:'stationery', g:'stuff', dept:'АХО', pop:200, urg:0, title:'Заказ канцелярии и расходников', syn:['канцелярия','ручки','бумага','расходники','скрепки','тонер'], desc:'Канцтовары и расходные материалы для офиса.'},
+ {id:'laptop', g:'stuff', dept:'ИТ', pop:130, urg:0, title:'Выдача рабочего ноутбука', syn:['ноутбук','ноут','компьютер','техника','пк','железо'], desc:'Выдача или замена рабочего ноутбука/ПК.'},
+ {id:'soft', g:'stuff', dept:'ИТ', pop:110, urg:0, title:'Установка программного обеспечения', syn:['программа','софт','установить','лицензия','приложение'], desc:'Установка и лицензирование ПО на рабочее место.'},
+ {id:'workplace', g:'stuff', dept:'ИТ', pop:70, urg:0, title:'Организация рабочего места (новый сотрудник)', syn:['рабочее место','онбординг','новый сотрудник','арм','первый день'], desc:'Комплектация рабочего места при приёме на работу.'},
+ {id:'auto', g:'trip', dept:'АХО', pop:310, urg:1, title:'Заказ служебного авто', syn:['авто','машина','автомобиль','такси','водитель','трансфер','командировка'], desc:'Служебный автомобиль: поездки, трансфер, командировки.'},
+ {id:'pass_guest', g:'guests', dept:'СБ', pop:140, urg:1, title:'Оформление пропуска гостю', syn:['пропуск','гость','посетитель','встреча','вход'], desc:'Пропуск на территорию для гостей и посетителей.'},
+ {id:'meeting', g:'guests', dept:'АХО', pop:100, urg:0, title:'Бронирование переговорной', syn:['переговорка','переговорная','бронь','встреча','совещание','зал'], desc:'Бронь переговорных комнат и залов.'},
+ {id:'vacation', g:'hr', dept:'Кадры', pop:220, urg:0, title:'Заявка на отпуск / отгул', syn:['отпуск','отгул','отдых','выходной','график'], desc:'Планирование отпуска, отгулы, переносы.'},
+ {id:'cert', g:'hr', dept:'Кадры', pop:120, urg:0, title:'Справка о доходах (2-НДФЛ) и иные справки', syn:['справка','2-ндfl','ндфл','доходы','документ'], desc:'Заказ справок: о доходах, о стаже, с места работы.'},
+ {id:'training', g:'hr', dept:'Кадры', pop:60, urg:0, title:'Запись на обучение / повышение квалификации', syn:['обучение','курсы','учеба','квалификация','тренинг'], desc:'Заявка на внутренние и внешние программы обучения.'}
+];
+const MAXPOP = Math.max(...SERVICES.map(s=>s.pop));
+/* Группы синонимов: слово запроса → концепт. Используются и для подсказок, и для объяснения выдачи */
+const SYN_GROUPS = [
+  ['вода','кулер','бутыль','питьевая','помпа'],
+  ['авто','машина','автомобиль','такси','водитель','трансфер'],
+  ['монитор','экран','дисплей'],
+  ['мышь','мышка','курсор'],
+  ['1с','ис','информационная система'],
+  ['зависает','виснет','тормозит','не работает','глючит'],
+  ['пропуск','гость','посетитель'],
+  ['пароль','логин','учетка','учетная запись'],
+  ['отпуск','отгул','отдых'],
+  ['справка','2-ндfl','ндфл'],
+  ['ноутбук','ноут','компьютер','пк'],
+  ['канцелярия','ручки','бумага'],
+  ['переговорка','переговорная','совещание'],
+  ['обучение','курсы','учеба']
+];
+const ABBR = {'ис':'информационная система','арм':'рабочее место','сп':'сервисный портал','ндфл':'2-ндfl','уэк':'пропуск'};
+const ROLES = {
+  eng:{label:'Инженер производства',
+    chips:['зависла 1с','нужна машина','не работает монитор','сброс пароля'],
+    freq:['is_error','auto','monitor'],
+    banners:[['b1','Плановые работы 1С — суббота 02:00–06:00','Заявки на этот период оформляются заранее: форма уже предзаполнена'],['b2','Новое: заказ авто для производственных площадок — без согласования руководителя','Среднее время подачи сократилось с 6 до 2 минут']],
+    news:[['ИТ','Частые сбои 1С на площадке №3: открыта групповая заявка, статус виден в «Моих заявках»'],['АХО','Обновлён график служебного транспорта между площадками'],['ИТ','Топ-5 запросов месяца: ошибки ИС, замена периферии, сброс пароля']]},
+  off:{label:'Офис-менеджер',
+    chips:['заказать воду','канцелярия','пропуск гостю','переговорка'],
+    freq:['water','stationery','meeting'],
+    banners:[['b1','Вода и канцелярия — в 2 клика','Повторите прошлый заказ одной кнопкой из «Частых запросов»'],['b2','Пропуск гостю теперь полностью онлайн','Согласование СБ занимает до 2 часов, статус — в трекере']],
+    news:[['АХО','Новый поставщик воды: доставка бутылей по вторникам и пятницам'],['СБ','Изменились правила въезда посетителей на парковку Б'],['АХО','Переговорные: добавлено онлайн-бронирование кофе-брейков']]},
+  new:{label:'Новый сотрудник',
+    chips:['рабочее место','пропуск сотрудника','забыл пароль','обучение'],
+    freq:[],
+    banners:[['b1','Добро пожаловать! Соберём ваше рабочее место за 10 минут','Одна заявка вместо пяти: техника, доступы, пропуск, почта'],['b2','Гид новичка: 5 сервисов, которые пригодятся в первую неделю','Инфографика и видео — в разделе «Помощь»']],
+    news:[['Кадры','День онбординга: расписание ближайших вводных сессий'],['ИТ','Как получить ноутбук и доступы в первый рабочий день'],['Кадры','Запись на обучение: старт потока «Знакомство с компанией»']]}
+};
+/* ================= СОСТОЯНИЕ ================= */
+const S = {role:'eng', fav:new Set(['water','is_error']), sort:'rel', cg:{group:'all',dept:'all',urg:'all',q:''}, lastQ:''};
+const $ = q=>document.querySelector(q);
+const svc = id=>SERVICES.find(s=>s.id===id);
+const grp = id=>GROUPS.find(g=>g.id===id);
+/* ================= ПОИСК ================= */
+function norm(t){return (t||'').toLowerCase().replace(/ё/g,'е').replace(/[.,!?;:()"]/g,' ').replace(/\s+/g,' ').trim()}
+function expand(tok){
+  if(ABBR[tok]) return [tok, ...ABBR[tok].split(' ')];
+  for(const g of SYN_GROUPS){ if(g.includes(tok)) return [...g]; }
+  return [tok];
+}
+function search(q){
+  const qn = norm(q); if(!qn) return {items:[],expl:[]};
+  const toks = qn.split(' ').filter(Boolean);
+  const expl = [];
+  for(const t of toks){
+    const e = expand(t);
+    if(e.length>1) expl.push(`«${t}» → ${e.filter(x=>x!==t).slice(0,3).join(', ')}`);
+  }
+  const items = SERVICES.map(s=>{
+    const title = norm(s.title), syn = s.syn.map(norm), tags = norm(grp(s.g).name+' '+s.dept);
+    let rel=0, hits=[];
+    for(const t of toks){
+      const vars = expand(t);
+      let best=0, word='';
+      for(const v of vars){
+        let sc=0;
+        if(title.includes(v)) sc=3;
+        else if(syn.some(x=>x.includes(v)||v.includes(x))) sc=2.4;
+        else if(tags.includes(v)) sc=1.2;
+        if(sc>best){best=sc;word=v}
+      }
+      if(best>0){rel+=best;hits.push(word)}
+    }
+    if(title.includes(qn)) rel+=2;
+    const T=toks.length;
+    const relN=Math.min(1, rel/(3*T));
+    const popN=s.pop/MAXPOP;
+    const pers=(S.fav.has(s.id)?0.5:0)+(ROLES[S.role].freq.includes(s.id)?0.5:0);
+    const fRel=0.65*relN+0.20*popN+0.15*Math.min(1,pers);
+    const fPop=0.70*popN+0.30*relN;
+    return {s,relN,popN,score:S.sort==='pop'?fPop:fRel,raw:fRel,hits:[...new Set(hits)]};
+  }).filter(x=>x.relN>0.12).sort((a,b)=>b.score-a.score);
+  return {items,expl:[...new Set(expl)]};
+}
+/* ================= РЕНДЕР ================= */
+function starBtn(id){return `<button class="star ${S.fav.has(id)?'on':''}" data-act="fav" data-id="${id}" title="В избранное">★</button>`}
+function svcMeta(s){return `<span>${grp(s.g).name}</span><span>${s.dept}</span><span>~${s.pop} обращений/мес</span>`}
+function badges(s){let b='';if(s.pop>=200)b+=`<span class="badge pop">топ-услуга</span>`;if(s.urg)b+=`<span class="badge urg">срочно</span>`;if(s.nb)b+=`<span class="badge nb">новая БЕ</span>`;return b}
+function iconFor(g){return ICONS[grp(g).ic]||ICONS.stuff}
+
+function rHome(){
+  const R=ROLES[S.role];
+  const freqCards = R.freq.length? R.freq.map(id=>{const s=svc(id);return `<div class="frow"><div class="fi">${iconFor(s.g)}</div><div><div class="ft">${s.title}</div><div class="fs">Последний раз: 12 дней назад · обычно 4 поля</div></div><button class="btn g" data-act="go" data-href="#/service/${s.id}?rep=1">Повторить</button></div>`}).join('')
+    : `<div style="color:var(--muted);font-size:13.5px">Пока пусто — после первых заявок здесь появятся кнопки «Повторить».</div>`;
+  const favCards = S.fav.size? [...S.fav].map(id=>{const s=svc(id);return `<div class="frow"><div class="fi">${iconFor(s.g)}</div><div><div class="ft">${s.title}</div><div class="fs">${grp(s.g).name}</div></div><button class="btn o" data-act="go" data-href="#/service/${s.id}">Открыть</button>${starBtn(id)}</div>`}).join('')
+    : `<div style="color:var(--muted);font-size:13.5px">Нажмите ★ на услуге — она появится здесь.</div>`;
+  return `
+  <section class="hero"><div class="wrap">
+    <div class="mascot">
+      <svg width="170" height="180" viewBox="0 0 170 180">
+        <ellipse cx="85" cy="168" rx="46" ry="8" fill="rgba(0,0,0,.28)"/>
+        <rect x="45" y="60" width="80" height="76" rx="26" fill="#0E2B5C" stroke="#5BE0A6" stroke-width="2.5"/>
+        <rect x="60" y="80" width="50" height="26" rx="13" fill="#081A3E"/>
+        <circle cx="75" cy="93" r="5" fill="#5BE0A6"/><circle cx="95" cy="93" r="5" fill="#5BE0A6"/>
+        <rect x="70" y="112" width="30" height="6" rx="3" fill="#5BE0A6" opacity=".8"/>
+        <rect x="30" y="78" width="12" height="34" rx="6" fill="#123B77"/><rect x="128" y="78" width="12" height="34" rx="6" fill="#123B77"/>
+        <path d="M85 60 V44" stroke="#5BE0A6" stroke-width="3"/><circle cx="85" cy="38" r="7" fill="#00945D"/>
+        <rect x="62" y="136" width="16" height="22" rx="7" fill="#123B77"/><rect x="92" y="136" width="16" height="22" rx="7" fill="#123B77"/>
+      </svg>
+    </div>
+    <div class="hcol">
+      <h1>Опишите проблему <span>своими словами</span> — портал сам найдёт услугу</h1>
+      <p class="sub">Семантический поиск понимает синонимы и сокращения: «вода» → заказ воды, кулер, бутыль. Не нашёл — оформит свободную заявку.</p>
+      <div class="searchbar">
+        <input id="q" placeholder="Например: зависла 1с, нужен пропуск гостю, закончилась вода…" autocomplete="off">
+        <button data-act="submit-q">Найти</button>
+        <div class="sugg" id="sugg"></div>
+      </div>
+      <div class="chips">${R.chips.map(c=>`<button class="chip" data-act="q" data-q="${c}">${c}</button>`).join('')}<button class="chip g" data-act="go" data-href="#/search?q=конфетти%20на%20праздник">пример пустой выдачи →</button></div>
+    </div>
+  </div></section>
+  <div class="catrow"><div class="wrap" style="padding-top:14px;padding-bottom:14px">
+    ${GROUPS.map(g=>`<button class="catbtn" data-act="go" data-href="#/catalog?g=${g.id}"><span class="ic">${ICONS[g.ic]}</span>${g.name}</button>`).join('')}
+    <button class="catbtn" data-act="go" data-href="#/catalog?g=all"><span class="ic">${ICONS.star}</span>Все услуги</button>
+  </div></div>
+  <div class="wrap"><div class="grid">
+    <div>
+      <div class="card" style="margin-bottom:20px">
+        <h3><span class="dot"></span>Частые запросы — повтор в 1 клик</h3>
+        ${freqCards}
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>Избранное</h3>
+        ${favCards}
+        <div style="margin-top:12px"><a class="btn o" href="#/fav">Все избранные услуги</a></div>
+      </div>
+    </div>
+    <div>
+      ${R.banners.map(b=>`<div class="banner ${b[0]}"><div><div class="bt">${b[1]}</div><div class="bs">${b[2]}</div></div></div>`).join('')}
+      <div class="card">
+        <h3><span class="dot"></span>Новости для роли «${R.label}»</h3>
+        <ul class="news">${R.news.map(n=>`<li><span class="tag">${n[0]}</span><div>${n[1]}</div></li>`).join('')}</ul>
+      </div>
+    </div>
+  </div></div>`;
+}
+
+function rSearch(q){
+  S.lastQ=q;
+  const {items,expl}=search(q);
+  const resHtml = items.length? items.slice(0,8).map(x=>{const s=x.s;const pct=Math.round(x.score*100);return `
+    <div class="res">
+      <div class="ric">${iconFor(s.g)}</div>
+      <div class="body">
+        <div class="title">${s.title} ${badges(s)} ${starBtn(s.id)}</div>
+        <div class="meta">${svcMeta(s)}${x.hits.length?`<span>совпадение: <b>${x.hits.join(', ')}</b></span>`:''}</div>
+      </div>
+      <div class="score"><div class="v">${pct}%</div><div class="bar"><i style="width:${pct}%"></i></div><div style="font-size:10.5px;color:var(--muted);margin-top:3px">${S.sort==='pop'?'популярность':'релевантность'}</div></div>
+      <button class="btn g" data-act="go" data-href="#/service/${s.id}?q=${encodeURIComponent(q)}">Открыть</button>
+    </div>`}).join('')
+  : `<div class="empty">
+      <h3>По запросу «${q}» услуги не нашлось</h3>
+      <p>Такое бывает: услуга новая или называется иначе. Опишите задачу свободно — диспетчер Service Desk оформит её за вас и добавит в каталог, если запрос станет типовым.</p>
+      <button class="btn g" data-act="go" data-href="#/freeform?q=${encodeURIComponent(q)}">Подать заявку в свободной форме</button>
+    </div>`;
+  return `<div class="wrap">
+    <div class="crumbs"><a href="#/home">Главная</a> / Поиск</div>
+    <h2 class="h2">Результаты: «${q}»</h2>
+    <div class="h2s">Найдено: ${items.length}. Ранжирование: ${S.sort==='pop'?'популярность × релевантность':'релевантность × популярность × персонализация'}</div>
+    ${expl.length?`<div class="expl">🧠 Мы поняли запрос так: ${expl.join(' · ')}</div>`:''}
+    <div class="sortbar">
+      <span class="lbl">Сортировка:</span>
+      <div class="seg">
+        <button class="${S.sort==='rel'?'on':''}" data-act="sort" data-v="rel">По релевантности</button>
+        <button class="${S.sort==='pop'?'on':''}" data-act="sort" data-v="pop">По популярности</button>
+      </div>
+      ${!items.length?'':`<span class="lbl" style="margin-left:auto">Пусто? <a href="#/freeform?q=${encodeURIComponent(q)}" style="color:var(--green);font-weight:700">Свободная заявка →</a></span>`}
+    </div>
+    ${resHtml}
+  </div>`;
+}
+
+function rFreeform(q){
+  return `<div class="wrap">
+    <div class="crumbs"><a href="#/home">Главная</a> / <a href="#/search?q=${encodeURIComponent(q)}">Поиск</a> / Свободная заявка</div>
+    <h2 class="h2">Заявка в свободной форме</h2>
+    <div class="h2s">Ваш запрос перенесён в описание — ничего не потерялось.</div>
+    <div class="form">
+      <div class="pathnote">Текст из строки поиска подставлен автоматически. Диспетчер определит тип услуги и пришлёт ссылку на форму для повторных обращений.</div>
+      <label>Заявитель</label><input value="Иванова А. С. (автоподстановка)">
+      <label>Подразделение</label><input value="Дирекция по производству (автоподстановка)">
+      <label>Опишите задачу своими словами</label><textarea id="ff">${q}</textarea>
+      <label>Срочность</label>
+      <div class="radios"><label><input type="radio" name="u" checked>Обычная</label><label><input type="radio" name="u">Срочно (обоснование в описании)</label></div>
+      <div style="margin-top:18px;display:flex;gap:10px">
+        <button class="btn g" data-act="send-ff">Отправить заявку</button>
+        <button class="btn o" data-act="go" data-href="#/home">На главную</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function rCatalog(){
+  const f=S.cg;
+  let list=SERVICES.filter(s=>
+    (f.group==='all'||s.g===f.group)&&
+    (f.dept==='all'||s.dept===f.dept)&&
+    (f.urg==='all'||(f.urg==='urg'&&s.urg))&&
+    (!f.q|| norm(s.title+' '+s.syn.join(' ')).includes(norm(f.q)))
+  ).sort((a,b)=>b.pop-a.pop);
+  return `<div class="wrap">
+    <div class="crumbs"><a href="#/home">Главная</a> / Каталог услуг</div>
+    <h2 class="h2">Каталог услуг</h2>
+    <div class="h2s">Группы названы жизненными сценариями, а не отделами. Внутри группы услуги упорядочены по частоте обращений за год. У каждой заявки — ровно один путь до формы.</div>
+    <div class="tabs">
+      <button class="tab ${f.group==='all'?'on':''}" data-act="cg" data-g="all">Все сценарии</button>
+      ${GROUPS.map(g=>`<button class="tab ${f.group===g.id?'on':''}" data-act="cg" data-g="${g.id}">${g.name}</button>`).join('')}
+    </div>
+    <div class="filters">
+      <span style="font-size:13px;font-weight:700;color:var(--navy)">Фильтры:</span>
+      <select id="fdept"><option value="all">Все подразделения</option>${['ИТ','АХО','Кадры','СБ'].map(d=>`<option ${f.dept===d?'selected':''}>${d}</option>`).join('')}</select>
+      <select id="furg"><option value="all">Любая срочность</option><option value="urg" ${f.urg==='urg'?'selected':''}>Можно оформить срочно</option></select>
+      <input id="fq" placeholder="Поиск внутри каталога…" value="${f.q}" style="flex:1;min-width:180px">
+      <span style="font-size:13px;color:var(--muted);margin-left:auto">Показано: <b>${list.length}</b> из ${SERVICES.length}</span>
+    </div>
+    <div class="cgrid">
+      ${list.map(s=>`<div class="scard" data-act="go" data-href="#/service/${s.id}">
+        ${starBtn(s.id)}
+        <div class="st">${s.title}</div>
+        <div class="sm">${grp(s.g).name} · ${s.dept}</div>
+        <div class="kv">${badges(s)||''}<span>~${s.pop}/мес</span></div>
+        <div style="margin-top:auto"><span class="btn n" style="pointer-events:none">Оформить →</span></div>
+      </div>`).join('')||'<div class="empty"><h3>Ничего не найдено</h3><p>Смягчите фильтры или опишите задачу словами.</p><button class="btn g" data-act="go" data-href="#/freeform?q=">Свободная заявка</button></div>'}
+    </div>
+    <div class="note">ℹ️ Пример для новой бизнес-единицы: услуга «Доступ к ресурсам домена Уралкалий» отнесена в сценарий «У меня проблема с доступом» — единственная точка входа, без дублей в других разделах.</div>
+  </div>`;
+}
+
+function rService(id,q,rep){
+  const s=svc(id); if(!s) return rCatalog();
+  return `<div class="wrap">
+    <div class="crumbs"><a href="#/home">Главная</a> / <a href="#/catalog?g=${s.g}">${grp(s.g).name}</a> / ${s.title}</div>
+    <h2 class="h2">${s.title} ${badges(s)}</h2>
+    <div class="h2s">${s.desc}</div>
+    <div class="form">
+      <div class="pathnote">✅ Единственный путь до этой формы: Главная → «${grp(s.g).name}» → эта услуга. Дублей в каталоге нет.</div>
+      <label>Заявитель</label><input value="Иванова А. С. (автоподстановка)">
+      <label>Подразделение</label><input value="Дирекция по производству (автоподстановка)">
+      ${q?`<label>Описание (перенесено из поиска)</label><textarea>${q}: ${s.syn[0]} — требуется выполнение услуги.</textarea>`
+          :`<label>Описание</label><textarea placeholder="Пара слов своими словами${rep?' (повторный заказ — поля предзаполнены из прошлой заявки)':''}"></textarea>`}
+      <label>Срочность</label>
+      <div class="radios"><label><input type="radio" name="u" checked>Обычная</label><label><input type="radio" name="u">Срочно</label></div>
+      <div style="margin-top:18px;display:flex;gap:10px;align-items:center">
+        <button class="btn g" data-act="send-svc" data-id="${s.id}">Отправить заявку</button>
+        ${starBtn(s.id)}<span style="font-size:13px;color:var(--muted)">${S.fav.has(s.id)?'услуга в избранном':'добавить в избранное'}</span>
+      </div>
+    </div>
+    <div class="card" style="max-width:760px;margin-top:16px">
+      <h3><span class="dot"></span>Что будет после отправки</h3>
+      <div style="font-size:13.5px;color:var(--muted)">Заявка попадёт в Service Desk, вы получите уведомления: регистрация → крайний срок → выполнение. Статус виден в «Моих заявках» трекером, как в доставке.</div>
+    </div>
+  </div>`;
+}
+
+function rFav(){
+  const list=[...S.fav].map(id=>svc(id));
+  return `<div class="wrap">
+    <div class="crumbs"><a href="#/home">Главная</a> / Избранное</div>
+    <h2 class="h2">Избранные услуги</h2>
+    <div class="h2s">Личный быстрый доступ: открытие формы в 1 клик с главой или отсюда.</div>
+    ${list.length?`<div class="cgrid">${list.map(s=>`<div class="scard" data-act="go" data-href="#/service/${s.id}">${starBtn(s.id)}<div class="st">${s.title}</div><div class="sm">${grp(s.g).name} · ${s.dept}</div><div class="kv">${badges(s)||''}<span>~${s.pop}/мес</span></div><div style="margin-top:auto"><span class="btn n" style="pointer-events:none">Открыть форму →</span></div></div>`).join('')}</div>`
+      :`<div class="empty"><h3>В избранном пусто</h3><p>Отметьте услуги звёздочкой в поиске или каталоге.</p><button class="btn g" data-act="go" data-href="#/catalog">В каталог</button></div>`}
+  </div>`;
+}
+
+function rLogic(){
+  return `<div class="wrap">
+    <div class="crumbs"><a href="#/home">Главная</a> / Логика семантического поиска</div>
+    <h2 class="h2">Как работает семантический поиск</h2>
+    <div class="h2s">Экран для жюри: конвейер обработки запроса, скоринг и поведение при пустой выдаче. Подробная версия — в документе «Логика семантического поиска».</div>
+    <div class="pipe">
+      <div class="pstep"><div class="n">1</div><div class="pt">Нормализация</div><div class="pd">нижний регистр, ё→е, пунктуация; раскладка и опечатки (Левенштейн ≤ 1)</div></div>
+      <div class="pstep"><div class="n">2</div><div class="pt">Токенизация + аббревиатуры</div><div class="pd">«ИС»→информационная система, «АРМ»→рабочее место, «2НДФЛ»→справка о доходах</div></div>
+      <div class="pstep"><div class="n">3</div><div class="pt">Синонимическое расширение</div><div class="pd">токен → группа концепта: вода = кулер = бутыль; машина = авто = автомобиль</div></div>
+      <div class="pstep"><div class="n">4</div><div class="pt">Мэтчинг с индексом услуг</div><div class="pd">заголовок (вес 3) → синонимы услуги (2.4) → теги сценария (1.2) + бонус точной фразы (+2)</div></div>
+      <div class="pstep"><div class="n">5</div><div class="pt">Скоринг и сортировка</div><div class="pd">релевантность × популярность × персонализация; переключатель режима выдачи</div></div>
+      <div class="pstep"><div class="n">6</div><div class="pt">Порог и фолбэк</div><div class="pd">нет совпадений выше порога → свободная заявка с переносом текста запроса</div></div>
+    </div>
+    <div class="formula">score = <b>0.65</b>·rel + <b>0.20</b>·pop + <b>0.15</b>·pers &nbsp;|&nbsp; режим «популярность»: <b>0.70</b>·pop + <b>0.30</b>·rel<br>rel = Σ весов совпадений / (3 · число токенов), pop = частота услуги / max(частота), pers = избранное + частые запросы</div>
+    <table class="lt"><tr><th>Запрос</th><th>Распознанный концепт</th><th>Топ выдачи</th><th>Score</th></tr>
+      <tr><td>«вода»</td><td>вода → кулер, бутыль, питьевая</td><td>Заказ питьевой воды</td><td>85%</td></tr>
+      <tr><td>«машина»</td><td>машина → авто, автомобиль, трансфер</td><td>Заказ служебного авто</td><td>83%</td></tr>
+      <tr><td>«зависла 1с»</td><td>1с → ИС; зависла → виснет, тормозит</td><td>Ошибка в информационной системе (1С)</td><td>90%</td></tr>
+      <tr><td>«пропуск для гостя»</td><td>пропуск → гость, посетитель</td><td>Оформление пропуска гостю</td><td>86%</td></tr>
+      <tr><td>«конфетти на праздник»</td><td>— совпадений нет —</td><td>пустая выдача → свободная форма</td><td>—</td></tr>
+    </table>
+    <div class="note">📚 Обучение: нулевые и «брошенные» запросы логируются; раз в месяц словарь синонимов пополняется из топ-20 нулевых запросов, а новые типовые свободные заявки превращаются в услуги каталога. A/B: доля найденного с 1-й попытки (цель пилота: 70% → 85%).</div>
+    <div class="note" style="background:#EAF7F1;border-color:#BFE7D4;color:#0B6B45">🧪 Проверьте сами: введите «кулер», «тачка», «виснет 1С», «мышка не двигается» в строку поиска на главной.</div>
+  </div>`;
+}
+
+/* ================= РОУТЕР ================= */
+function route(){
+  const h=location.hash||'#/home';
+  const [path,qs]=h.slice(2).split('?');
+  const P=new URLSearchParams(qs||'');
+  const parts=path.split('/').filter(Boolean);
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#/'+(parts[0]||'home')));
+  let html='';
+  if(parts[0]==='search') html=rSearch(P.get('q')||S.lastQ||'');
+  else if(parts[0]==='freeform') html=rFreeform(P.get('q')||'');
+  else if(parts[0]==='catalog'){ if(P.get('g')) S.cg.group=P.get('g'); html=rCatalog(); }
+  else if(parts[0]==='service') html=rService(parts[1],P.get('q')||'',P.get('rep'));
+  else if(parts[0]==='fav') html=rFav();
+  else if(parts[0]==='logic') html=rLogic();
+  else html=rHome();
+  $('#app').innerHTML=html;
+  if(parts[0]==='catalog'){
+    $('#fdept').onchange=e=>{S.cg.dept=e.target.value;route()};
+    $('#furg').onchange=e=>{S.cg.urg=e.target.value;route()};
+    $('#fq').oninput=e=>{S.cg.q=e.target.value;const sc=document.querySelectorAll('.scard');/* live */ const wrap=$('#app'); const keep=document.activeElement; routeLite(); if(keep&&keep.id==='fq'){const el=$('#fq');el.focus();el.setSelectionRange(el.value.length,el.value.length);} };
+  }
+  window.scrollTo(0,0);
+}
+function routeLite(){ /* перерисовка только сетки каталога для live-фильтра */
+  const f=S.cg;
+  let list=SERVICES.filter(s=>(f.group==='all'||s.g===f.group)&&(f.dept==='all'||s.dept===f.dept)&&(f.urg==='all'||(f.urg==='urg'&&s.urg))&&(!f.q||norm(s.title+' '+s.syn.join(' ')).includes(norm(f.q)))).sort((a,b)=>b.pop-a.pop);
+  const g=document.querySelector('.cgrid'); if(!g)return;
+  g.innerHTML=list.map(s=>`<div class="scard" data-act="go" data-href="#/service/${s.id}">${starBtn(s.id)}<div class="st">${s.title}</div><div class="sm">${grp(s.g).name} · ${s.dept}</div><div class="kv">${badges(s)||''}<span>~${s.pop}/мес</span></div><div style="margin-top:auto"><span class="btn n" style="pointer-events:none">Оформить →</span></div></div>`).join('')||'<div class="empty"><h3>Ничего не найдено</h3><p>Смягчите фильтры.</p></div>';
+  const c=document.querySelector('.filters b'); if(c)c.textContent=list.length;
+}
+/* ================= СОБЫТИЯ ================= */
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2600)}
+document.addEventListener('click',e=>{
+  const sug=$('#sugg'); if(sug&&!e.target.closest('.searchbar')) sug.classList.remove('open');
+  const el=e.target.closest('[data-act]'); if(!el)return;
+  const act=el.dataset.act;
+  if(act==='go'){location.hash=el.dataset.href;e.preventDefault()}
+  if(act==='q'){location.hash='#/search?q='+encodeURIComponent(el.dataset.q)}
+  if(act==='submit-q'){const v=$('#q').value.trim(); if(v)location.hash='#/search?q='+encodeURIComponent(v); else toast('Введите запрос своими словами')}
+  if(act==='fav'){const id=el.dataset.id; if(S.fav.has(id)){S.fav.delete(id);toast('Убрано из избранного')}else{S.fav.add(id);toast('★ Добавлено в избранное')}; route()}
+  if(act==='sort'){S.sort=el.dataset.v;route()}
+  if(act==='cg'){S.cg.group=el.dataset.g;route()}
+  if(act==='send-ff'||act==='send-svc'){
+    const id=el.dataset.id; const s=id?svc(id):null;
+    $('#app').innerHTML=`<div class="wrap"><div class="empty" style="border-style:solid;border-color:#BFE7D4;background:#F2FBF7">
+      <h3 style="color:#0B6B45">✅ Заявка №000231${Math.floor(Math.random()*80+10)} зарегистрирована</h3>
+      <p>${s?('Услуга: '+s.title+'. '):''}Трек-номер отправлен на почту. Статусы: В очереди → Назначено → В работе → На проверке → Выполнено.</p>
+      <div style="display:flex;gap:10px;justify-content:center"><button class="btn g" data-act="go" data-href="#/home">На главную</button><button class="btn o" data-act="go" data-href="#/catalog">В каталог</button></div>
+    </div></div>`; window.scrollTo(0,0);
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.id==='q'){const v=e.target.value.trim();if(v)location.hash='#/search?q='+encodeURIComponent(v)}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){
+    const v=e.target.value.trim(), box=$('#sugg');
+    if(v.length<2){box.classList.remove('open');return}
+    const {items,expl}=search(v);
+    box.innerHTML=(expl.length?`<div class="s-hint">🧠 Понимаем: ${expl.slice(0,2).join(' · ')}</div>`:'')+
+      (items.length?items.slice(0,5).map(x=>`<div class="s-row" data-act="go" data-href="#/service/${x.s.id}"><span class="t">${x.s.title}</span><span class="why">${grp(x.s.g).name} · ${Math.round(x.score*100)}%</span></div>`).join('')
+      :`<div class="s-row" data-act="go" data-href="#/freeform?q=${encodeURIComponent(v)}"><span class="t">Не нашли? Подать свободную заявку</span><span class="why">диспетчер оформит за вас</span></div>`);
+    box.classList.add('open');
+  }
+});
+$('#roleSel').onchange=e=>{S.role=e.target.value;toast('Роль: '+ROLES[S.role].label+' — главная пересобрана');if(!location.hash||location.hash==='#/home')route();else location.hash='#/home'};
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>
